@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="人生时光账本">
+<title>人生时光账本</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#202a3a;--muted:#75849a;--line:#e1e8f1;--accent:#168fc1;--shadow:0 10px 34px rgba(28,64,104,.08);--hero1:#101d32;--hero2:#16466b;--glow:rgba(54,190,255,.20)}
+body[data-theme="dark"]{--bg:#07111f;--card:#101e30;--ink:#e8f3ff;--muted:#8ea5bf;--line:#20344b;--accent:#54d5ff;--shadow:0 12px 36px rgba(0,0,0,.25);--hero1:#07101e;--hero2:#102f4c;--glow:rgba(54,190,255,.26)}
+body{transition:background .35s,color .35s}
+body[data-theme="dark"] .btn,body[data-theme="dark"] .chip{background:#14243a;color:#dcecff;border-color:#263d57}
+body[data-theme="dark"] .chip.active{background:#1c3a56;color:#8ee2ff;border-color:#2c6286}
+body[data-theme="dark"] .field input,body[data-theme="dark"] .field select,body[data-theme="dark"] .field textarea{background:#0d1929;color:#e8f3ff;border-color:#2a4058}
+body[data-theme="dark"] .modal{background:#101e30;color:#e8f3ff}
+body[data-theme="dark"] .event-icon{background:color-mix(in srgb,var(--event-color,#8292ad) 24%,#101e30)}
+body[data-theme="dark"] .empty{background:#101e30;border-color:#29415b;color:#9bb0c8}
+body[data-theme="dark"] .stat{background:#101e30}
+.hero{background:linear-gradient(120deg,var(--hero1),var(--hero2));position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-150px;border:1px solid rgba(112,220,255,.25);box-shadow:0 0 60px var(--glow),inset 0 0 50px var(--glow);pointer-events:none}
+.event{transition:transform .25s,box-shadow .25s,border-color .25s}
+.event:hover{transform:translateY(-3px);box-shadow:0 14px 38px var(--glow)}
+.time{gap:4px 5px}
+.time .num{color:var(--ink);text-shadow:0 0 14px var(--glow);display:inline-block;transform-origin:50% 65%}
+.time .num.flip{animation:digitFlip .32s cubic-bezier(.2,.75,.25,1)}
+@keyframes digitFlip{0%{transform:translateY(-7px) rotateX(65deg);opacity:.25;filter:blur(2px)}65%{transform:translateY(1px) rotateX(-8deg);opacity:1;filter:blur(0)}100%{transform:translateY(0) rotateX(0)}}
+body[data-theme="dark"] .time .num{color:#8fe4ff;text-shadow:0 0 9px rgba(75,207,255,.45),0 0 22px rgba(75,207,255,.2)}
+body[data-theme="dark"] .event{background:linear-gradient(145deg,#12243a,#0d1a2b);border-color:#203a55}
+body[data-theme="dark"] .event:before{box-shadow:0 0 14px var(--event-color)}
+body[data-theme="dark"] .hero{box-shadow:0 12px 42px rgba(0,0,0,.35),0 0 30px var(--glow)}
+.theme-toggle{min-width:42px;font-size:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:960px;margin:auto;padding:28px 20px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.brand h1{font-size:25px;letter-spacing:.02em;margin:0 0 7px;font-weight:700}.brand p{margin:0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:#394150;border-radius:12px;padding:10px 14px;font-size:13px}.btn.primary{background:#28354d;color:white;border-color:#28354d}.btn:hover{filter:brightness(.97)}.hero{background:linear-gradient(135deg,#303d56,#596b8d);color:#fff;border-radius:22px;padding:23px 24px;margin-bottom:20px;box-shadow:var(--shadow)}.hero small{color:#d5dbea;letter-spacing:.08em}.hero h2{font-size:18px;margin:10px 0 7px}.hero p{color:#d5dbea;font-size:13px;margin:0;line-height:1.7}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 26px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 17px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px;font-weight:650}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 14px}.toolbar h2{font-size:17px;margin:0}.filters{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;border-radius:30px;padding:7px 12px;font-size:12px;color:#626b78}.chip.active{background:#e9edf5;color:#344766;border-color:#dce3ef}.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.event{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow);position:relative;overflow:hidden}.event:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--event-color,#8292ad)}.event-top{display:flex;align-items:flex-start;gap:12px}.event-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none;background:color-mix(in srgb,var(--event-color,#8292ad) 13%,white)}.event-main{min-width:0;flex:1}.event-title{font-size:15px;font-weight:650;margin:2px 0 5px;overflow-wrap:anywhere}.event-meta{font-size:11px;color:var(--muted)}.event-tools{display:flex;gap:5px}.mini{border:0;background:transparent;color:#8b93a0;padding:4px;font-size:15px}.mini:hover{color:#26344d}.time{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin:17px 0 10px;font-variant-numeric:tabular-nums}.time .num{font-size:22px;font-weight:680;letter-spacing:-.04em}.time .unit{font-size:11px;color:var(--muted);margin-right:4px}.time .sub{font-size:17px;font-weight:650}.direction{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.note{font-size:12px;color:#68717e;line-height:1.6;margin:11px 0 0;padding-top:10px;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.empty{grid-column:1/-1;text-align:center;padding:48px 20px;background:#fff;border:1px dashed #d9dee6;border-radius:18px;color:var(--muted)}.empty .emoji{font-size:30px;margin-bottom:10px}.footer{text-align:center;color:#a0a6b0;font-size:11px;margin-top:30px}.modal-back{position:fixed;inset:0;background:rgba(24,31,43,.38);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{width:min(520px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 70px rgba(0,0,0,.2)}.modal h2{margin:0 0 18px;font-size:19px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#68717e}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe3e9;border-radius:10px;padding:10px 11px;background:#fff;color:#242a33;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8092b5;box-shadow:0 0 0 3px #8092b51c}.field textarea{min-height:75px;resize:vertical}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.colorline{display:flex;align-items:center;gap:10px}.colorline input{width:48px;height:38px;padding:3px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#26344d;color:white;padding:11px 16px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:9}.toast.show{opacity:1}.hidden{display:none!important}
+@media(max-width:650px){.app{padding:20px 14px 50px}.top{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions .btn{flex:1}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.list{grid-template-columns:1fr}.hero{padding:20px}.toolbar{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.time .num{font-size:21px}}
+
+/* 庆祝系统 */
+.celebrate-btn{border:1px solid rgba(73,190,235,.35);background:linear-gradient(135deg,#153b58,#235c7c);color:#e9faff;border-radius:9px;padding:6px 9px;font-size:11px;white-space:nowrap}
+.celebrate-btn:hover{filter:brightness(1.15)}
+.celebrate-layer{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+#celebrationCanvas{position:absolute;inset:0;width:100%;height:100%}
+.celebrate-panel{position:fixed;right:18px;top:18px;z-index:21;width:min(340px,calc(100vw - 36px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 55px rgba(0,0,0,.24);display:none}
+.celebrate-panel.show{display:block}
+.celebrate-panel h3{margin:0 0 12px;font-size:16px}
+.celebrate-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.celebrate-setting select{max-width:150px;border:1px solid var(--line);border-radius:8px;padding:7px;background:var(--card);color:var(--ink)}
+.celebrate-panel .panel-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.celebrate-panel input{accent-color:#28a9dc}
+@media(max-width:650px){.celebrate-panel{right:12px;top:12px}}
+@media(prefers-reduced-motion:reduce){.event,.time .num{transition:none!important;animation:none!important}}
+
+
+/* 每日壁纸系统：壁纸为本地生成的 SVG 场景，不依赖外部网络 */
+.wallpaper-layer{position:fixed;inset:0;z-index:0;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:.34;transition:background-image .6s ease,opacity .5s ease}
+body[data-theme="dark"] .wallpaper-layer{opacity:.28}
+.wallpaper-layer:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(244,248,255,.40),rgba(244,248,255,.68))}
+body[data-theme="dark"] .wallpaper-layer:after{background:linear-gradient(180deg,rgba(4,12,24,.38),rgba(4,12,24,.72))}
+.app{position:relative;z-index:1}
+.wallpaper-panel{position:fixed;right:18px;top:76px;z-index:25;width:min(340px,calc(100vw - 36px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 18px 55px rgba(0,0,0,.24);display:none}
+.wallpaper-panel.show{display:block}
+.wallpaper-panel h3{margin:0 0 7px;font-size:16px}
+.wallpaper-panel p{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.6}
+.wallpaper-actions{display:flex;gap:7px;flex-wrap:wrap}
+.wallpaper-actions .btn{flex:1;min-width:90px;padding:8px 10px}
+.wallpaper-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0 12px;font-size:13px}
+.wallpaper-favorites{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.wallpaper-favorites button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;padding:5px 9px;font-size:11px}
+@media(max-width:650px){.wallpaper-panel{right:12px;top:70px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>人生时光账本</h1><p>把重要的日子，认真放在心上。</p></div>
+    <div class="actions">
+      <button class="btn" id="exportBtn">导出备份</button>
+      <button class="btn" id="importBtn">恢复备份</button>
+      <button class="btn" id="wallpaperBtn" title="每日壁纸">🖼️ 每日壁纸</button>
+      <button class="btn" id="celebrationSettingsBtn" title="庆祝设置">🎉 庆祝设置</button>
+      <button class="btn theme-toggle" id="themeBtn" title="切换深浅主题">☾</button>
+      <button class="btn primary" id="addBtn">＋ 新增事件</button>
+      <input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+    </div>
+  </header>
+  <section class="hero">
+    <small>YOUR MOMENTS · YOUR TIME</small>
+    <h2>未来，值得期待；过去，值得珍藏。</h2>
+    <p>记录人生中的重要起点与目标时刻。时间会根据当前日期自动切换为倒计时或正计时，并持续更新到毫秒。右上角可切换深浅主题。</p>
+  </section>
+  <section class="stats">
+    <div class="stat"><span>全部事件</span><strong id="totalCount">0</strong></div>
+    <div class="stat"><span>正在倒计时</span><strong id="futureCount">0</strong></div>
+    <div class="stat"><span>正在正计时</span><strong id="pastCount">0</strong></div>
+  </section>
+  <div class="toolbar">
+    <h2>我的重要时刻</h2>
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="全部">全部</button>
+      <button class="chip" data-filter="未来倒计时">未来倒计时</button>
+      <button class="chip" data-filter="过去计时">过去计时</button>
+    </div>
+  </div>
+  <main class="list" id="eventList"></main>
+  <div class="footer">数据仅保存在当前浏览器 · 建议定期导出备份</div>
+</div>
+
+<div class="modal-back" id="modalBack">
+  <section class="modal">
+    <h2 id="modalTitle">新增重要事件</h2>
+    <form id="eventForm">
+      <input type="hidden" id="eventId">
+      <div class="form-grid">
+        <div class="field full"><label for="title">事件名称 *</label><input id="title" maxlength="60" placeholder="例如：退休、和老婆在一起、第一次工作" required></div>
+        <div class="field"><label for="category">分类</label><select id="category"><option>爱情</option><option>家庭</option><option>事业</option><option>生活</option><option>目标</option><option>纪念日</option><option>其他</option></select></div>
+        <div class="field"><label for="icon">图标（可自定义）</label><input id="icon" maxlength="8" value="✨" placeholder="例如 ❤️ 🎓 🏡"></div>
+        <div class="field full"><label for="datetime">重要日期和时间 *</label><input id="datetime" type="datetime-local" step="0.001" required></div>
+        <div class="field"><label>主题颜色</label><div class="colorline"><input id="color" type="color" value="#8292ad"><span style="font-size:12px;color:#7b8492">选择卡片强调色</span></div></div>
+        <div class="field"><label for="pinned">首页置顶</label><select id="pinned"><option value="false">普通事件</option><option value="true">置顶显示</option></select></div>
+        <div class="field full"><label for="note">备注（选填）</label><textarea id="note" maxlength="500" placeholder="写下这件事对你的意义……"></textarea></div>
+      </div>
+      <div class="form-actions"><button type="button" class="btn" id="cancelBtn">取消</button><button type="submit" class="btn primary">保存事件</button></div>
+    </form>
+  </section>
+</div>
+
+<div class="wallpaper-layer" id="wallpaperLayer" aria-hidden="true"></div>
+<section class="wallpaper-panel" id="wallpaperPanel" aria-label="每日壁纸设置">
+  <h3>🖼️ 每日随机壁纸</h3>
+  <p>每天自动更换一张本地生成的艺术风景，同一天刷新页面保持不变。无需联网加载图片。</p>
+  <div class="wallpaper-meta"><strong id="wallpaperName">今日主题</strong><span id="wallpaperNumber">今日壁纸</span></div>
+  <div class="wallpaper-actions">
+    <button class="btn" id="nextWallpaperBtn">换一张</button>
+    <button class="btn" id="favoriteWallpaperBtn">☆ 收藏</button>
+    <button class="btn" id="resetWallpaperBtn">恢复每日随机</button>
+  </div>
+  <div class="wallpaper-meta"><strong>我的收藏</strong><span id="favoriteCount">0 张</span></div>
+  <div class="wallpaper-favorites" id="wallpaperFavorites"><span style="font-size:12px;color:var(--muted)">还没有收藏壁纸</span></div>
+  <div class="wallpaper-actions" style="margin-top:12px"><button class="btn" id="closeWallpaperPanel">完成</button></div>
+</section>
+<div class="celebrate-layer" id="celebrateLayer" aria-hidden="true"><canvas id="celebrationCanvas"></canvas></div>
+<section class="celebrate-panel" id="celebratePanel" aria-label="庆祝设置">
+  <h3>🎉 庆祝系统设置</h3>
+  <div class="celebrate-setting"><span>自动庆祝</span><input type="checkbox" id="autoCelebrateToggle" checked></div>
+  <div class="celebrate-setting"><span>庆祝动画</span><input type="checkbox" id="celebrationToggle" checked></div>
+  <div class="celebrate-setting"><span>动画时长</span><select id="celebrationDuration"><option value="10000" selected>10秒</option></select></div>
+  <div class="celebrate-setting"><span>音效（短提示音）</span><input type="checkbox" id="soundToggle"></div>
+  <div class="celebrate-setting"><span>原创庆祝音乐</span><input type="checkbox" id="musicToggle"></div>
+  <div class="celebrate-setting"><span>音乐风格</span><select id="musicStyle"><option value="auto">按事件自动匹配</option><option value="victory">胜利庆祝</option><option value="romantic">浪漫温馨</option><option value="electronic">科技电子</option><option value="cheerful">欢快庆祝</option></select></div>
+  <div class="panel-actions"><button class="btn" id="closeCelebrationSettings">关闭</button></div>
+</section>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='life_time_ledger_v1';
+let events=loadEvents(),filter='全部',timer=null;
+const $=id=>document.getElementById(id);
+function loadEvents(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(events))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function pad(n,len=2){return String(n).padStart(len,'0')}
+function dateValue(d){const x=new Date(d);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}T${pad(x.getHours())}:${pad(x.getMinutes())}:${pad(x.getSeconds())}.${pad(x.getMilliseconds(),3)}`}
+function addMonthsClamped(date,months){const d=new Date(date);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+months);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d}
+function diffParts(from,to){
+  let cursor=new Date(from),end=new Date(to);
+  if(end<cursor)[cursor,end]=[end,cursor];
+  let years=0,months=0;
+  while(years<10000){let next=new Date(cursor);next.setFullYear(next.getFullYear()+1);if(next<=end){cursor=next;years++}else break}
+  while(months<12){let next=addMonthsClamped(cursor,1);if(next<=end){cursor=next;months++}else break}
+  let rest=end-cursor;
+  const days=Math.floor(rest/86400000);rest-=days*86400000;
+  const hours=Math.floor(rest/3600000);rest-=hours*3600000;
+  const minutes=Math.floor(rest/60000);rest-=minutes*60000;
+  const seconds=Math.floor(rest/1000);const ms=rest-seconds*1000;
+  return {years,months,days,hours,minutes,seconds,ms};
+}
+function durationHTML(p,showMs=true){
+ const items=[[p.years,'年'],[p.months,'个月'],[p.days,'天'],[pad(p.hours),'时'],[pad(p.minutes),'分'],[pad(p.seconds),'秒']];
+ return items.map(([n,u])=>`<span class="num">${n}</span><span class="unit">${u}</span>`).join('')+(showMs?`<span class="num sub">${pad(p.ms,3)}</span><span class="unit">毫秒</span>`:'');
+}
+
+// ===== 庆祝系统：纯本地 Canvas 动画 + Web Audio 原创合成音 =====
+const CELEBRATION_SETTINGS_KEY='life_time_ledger_celebration_settings_v1';
+const CELEBRATED_KEY='life_time_ledger_celebrated_v1';
+const defaultCelebrationSettings={enabled:true,auto:true,duration:10000,sound:false,music:false,musicStyle:'auto'};
+let celebrationSettings={...defaultCelebrationSettings,...loadCelebrationSettings()};
+let celebrationFrame=0,celebrationStopAt=0,particles=[],audioContext=null,musicTimer=null,musicOscillators=[];
+let previousTick=Date.now();
+function loadCelebrationSettings(){try{return JSON.parse(localStorage.getItem(CELEBRATION_SETTINGS_KEY)||'{}')}catch(e){return {}}}
+function saveCelebrationSettings(){localStorage.setItem(CELEBRATION_SETTINGS_KEY,JSON.stringify(celebrationSettings))}
+function getCelebratedMap(){try{return JSON.parse(localStorage.getItem(CELEBRATED_KEY)||'{}')}catch(e){return {}}}
+function setCelebrated(key){const m=getCelebratedMap();m[key]=Date.now();const cutoff=Date.now()-45*86400000;Object.keys(m).forEach(k=>{if(m[k]<cutoff)delete m[k]});localStorage.setItem(CELEBRATED_KEY,JSON.stringify(m))}
+function eventEffect(e){
+ const c=String(e.category||'');
+ if(c==='爱情'||c==='纪念日')return 'hearts';
+ if(c==='目标'||c==='事业')return 'confetti';
+ if(c==='家庭')return 'fireworks';
+ return 'energy';
+}
+function celebrationTitle(effect){return ({fireworks:'烟花绽放',confetti:'目标达成',hearts:'温馨时刻',energy:'能量爆发'})[effect]||'重要时刻'}
+function startCelebration(effect='energy',event=null){
+ if(!celebrationSettings.enabled)return;
+ const canvas=$('celebrationCanvas'),ctx=canvas.getContext('2d');
+ const layer=$('celebrateLayer');
+ const dpr=Math.min(window.devicePixelRatio||1,1.6);
+ canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);
+ canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+ const w=innerWidth,h=innerHeight,now=performance.now();
+ particles=[];
+ const count=effect==='fireworks'?115:effect==='hearts'?65:effect==='confetti'?125:90;
+ for(let i=0;i<count;i++){
+  const angle=Math.random()*Math.PI*2,speed=effect==='energy'?1+Math.random()*5:2+Math.random()*5;
+  particles.push({x:effect==='energy'?w/2:w*(.15+Math.random()*.7),y:effect==='energy'?h/2:(effect==='fireworks'?h*(.18+Math.random()*.48):-20-Math.random()*h*.5),
+   vx:Math.cos(angle)*speed,vy:effect==='confetti'?2+Math.random()*4:Math.sin(angle)*speed,
+   life:0,max:70+Math.random()*70,size:effect==='hearts'?8+Math.random()*9:2+Math.random()*5,
+   rot:Math.random()*6.28,spin:(Math.random()-.5)*.16,kind:effect});
+ }
+ if(effect==='fireworks'){
+  for(let b=0;b<3;b++){const cx=w*(.2+Math.random()*.6),cy=h*(.18+Math.random()*.38);
+   for(let i=0;i<34;i++){const a=i/34*Math.PI*2,sp=1.5+Math.random()*4;particles.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:55+Math.random()*35,size:2+Math.random()*3,rot:0,spin:0,kind:'spark'})}
+  }
+ }
+ layer.style.display='block';celebrationStopAt=now+Math.max(1000,Number(celebrationSettings.duration)||10000);
+ cancelAnimationFrame(celebrationFrame);
+ function draw(t){
+  ctx.clearRect(0,0,w,h);
+  const colors=effect==='hearts'?['#ff6b9a','#ff9db8','#ffd1df']:effect==='confetti'?['#ffd166','#fff0a6','#f7b84b']:effect==='fireworks'?['#70dcff','#ffe08a','#ff86b7']:['#56d8ff','#8c9bff','#d2f5ff'];
+  particles.forEach(p=>{
+   p.life++;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.vy= p.kind==='confetti'?p.vy+.025:p.vy+.018;p.rot+=p.spin;
+   const alpha=Math.max(0,1-p.life/p.max);ctx.globalAlpha=alpha;ctx.fillStyle=colors[Math.floor((p.life+p.size)%colors.length)];
+   if(p.kind==='hearts'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.font=`${p.size*2}px sans-serif`;ctx.fillText('♥',0,0);ctx.restore()}
+   else if(p.kind==='confetti'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.8);ctx.restore()}
+   else{ctx.beginPath();ctx.arc(p.x,p.y,p.size*(p.kind==='spark'?1:Math.max(.3,alpha)),0,Math.PI*2);ctx.fill()}
+  });
+  ctx.globalAlpha=1;
+  particles=particles.filter(p=>p.life<p.max&&p.y<h+40&&p.x>-40&&p.x<w+40);
+  if(t<celebrationStopAt&&particles.length){celebrationFrame=requestAnimationFrame(draw)}
+  else{ctx.clearRect(0,0,w,h);layer.style.display='none';stopCelebrationMusic()}
+ }
+ celebrationFrame=requestAnimationFrame(draw);
+ if(celebrationSettings.sound)playChime(effect);
+ if(celebrationSettings.music)playCelebrationMusic(celebrationSettings.musicStyle==='auto'?musicStyleFor(event,effect):celebrationSettings.musicStyle);
+ toast(event?`正在庆祝：${event.title}`:celebrationTitle(effect));
+}
+function musicStyleFor(e,effect){if(effect==='hearts')return 'romantic';if(effect==='confetti')return 'victory';if(effect==='fireworks')return 'cheerful';return 'electronic'}
+function ensureAudio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!audioContext)audioContext=new AC();if(audioContext.state==='suspended')audioContext.resume();return audioContext}
+function playChime(effect){
+ const ac=ensureAudio();if(!ac)return;const base=effect==='hearts'?523.25:effect==='confetti'?659.25:effect==='fireworks'?783.99:440;
+ [1,1.25,1.5].forEach((r,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=base*r;g.gain.setValueAtTime(.0001,ac.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.07,ac.currentTime+i*.12+.025);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.12+.35);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.38)});
+}
+function stopCelebrationMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}musicOscillators.forEach(o=>{try{o.stop()}catch(e){}});musicOscillators=[]}
+function playCelebrationMusic(style){
+ const ac=ensureAudio();if(!ac)return;stopCelebrationMusic();
+ const patterns={victory:[523,659,784,1047,784,659],romantic:[392,494,587,494,440,392],electronic:[220,330,440,660,440,330],cheerful:[587,659,784,880,784,659]};
+ const notes=patterns[style]||patterns.electronic;let step=0;
+ const playNote=()=>{if(!ac||ac.state==='closed')return;const o=ac.createOscillator(),g=ac.createGain();o.type=style==='electronic'?'triangle':'sine';o.frequency.value=notes[step++%notes.length];g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.035,ac.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.42);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.45);musicOscillators.push(o);if(musicOscillators.length>12)musicOscillators.shift()};
+ playNote();musicTimer=setInterval(playNote,460);
+}
+function celebrateEvent(e,automatic=false){
+ const effect=eventEffect(e);
+ if(!celebrationSettings.enabled)return;
+ if(automatic&&!celebrationSettings.auto)return;
+ startCelebration(effect,e);
+}
+function checkAutomaticCelebrations(now){
+ if(!celebrationSettings.auto||!celebrationSettings.enabled)return;
+ const today=new Date(now),dayKey=`${today.getFullYear()}-${today.getMonth()+1}-${today.getDate()}`;
+ events.forEach(e=>{
+  const ts=Number(e.timestamp);if(!Number.isFinite(ts))return;
+  const key=`event:${e.id}:${dayKey}`;
+  const d=new Date(ts);
+  // 当天事件：未来倒计时的目标日期，或过去事件的年度纪念日
+  const isToday=d.getMonth()===today.getMonth()&&d.getDate()===today.getDate();
+  if(isToday&&!getCelebratedMap()[key]){setCelebrated(key);celebrateEvent(e,true)}
+  // 倒计时刚刚归零时庆祝；不追溯庆祝打开页面前已结束的事件
+  if(ts>previousTick&&ts<=now){const crossed=`cross:${e.id}`;if(!getCelebratedMap()[crossed]){setCelebrated(crossed);celebrateEvent(e,true)}}
+ });
+ previousTick=now;
+}
+function syncCelebrationPanel(){
+ $('autoCelebrateToggle').checked=!!celebrationSettings.auto;$('celebrationToggle').checked=!!celebrationSettings.enabled;
+ $('celebrationDuration').value=String(celebrationSettings.duration||10000);$('soundToggle').checked=!!celebrationSettings.sound;
+ $('musicToggle').checked=!!celebrationSettings.music;$('musicStyle').value=celebrationSettings.musicStyle||'auto';
+}
+$('celebrationSettingsBtn').onclick=()=>{$('celebratePanel').classList.toggle('show');syncCelebrationPanel()};
+$('closeCelebrationSettings').onclick=()=>$('celebratePanel').classList.remove('show');
+$('autoCelebrateToggle').onchange=e=>{celebrationSettings.auto=e.target.checked;saveCelebrationSettings()};
+$('celebrationToggle').onchange=e=>{celebrationSettings.enabled=e.target.checked;saveCelebrationSettings();if(!e.target.checked){cancelAnimationFrame(celebrationFrame);$('celebrateLayer').style.display='none';stopCelebrationMusic()}};
+$('celebrationDuration').onchange=e=>{celebrationSettings.duration=Number(e.target.value);saveCelebrationSettings()};
+$('soundToggle').onchange=e=>{celebrationSettings.sound=e.target.checked;saveCelebrationSettings()};
+$('musicToggle').onchange=e=>{celebrationSettings.music=e.target.checked;saveCelebrationSettings();if(!e.target.checked)stopCelebrationMusic()};
+$('musicStyle').onchange=e=>{celebrationSettings.musicStyle=e.target.value;saveCelebrationSettings()};
+
+
+// ===== 每日随机壁纸：365个日期索引 + 本地生成SVG，无需外部图片服务 =====
+const WALLPAPER_DAY_KEY='life_time_ledger_wallpaper_day_v1';
+const WALLPAPER_FAV_KEY='life_time_ledger_wallpaper_favorites_v1';
+const WALLPAPER_OVERRIDE_KEY='life_time_ledger_wallpaper_override_v1';
+const wallpaperThemes=[
+ {name:'星空银河',a:'#07152e',b:'#254b83',c:'#b9d9ff',kind:'stars'},
+ {name:'极光之夜',a:'#071e2b',b:'#126b70',c:'#8cf0d0',kind:'aurora'},
+ {name:'晨曦山海',a:'#f7b78e',b:'#597da7',c:'#fff0c2',kind:'mountain'},
+ {name:'湖畔微光',a:'#163b55',b:'#5f9eaa',c:'#d8f4e8',kind:'lake'},
+ {name:'花园春日',a:'#f6b7c9',b:'#a5b9a0',c:'#fff1d8',kind:'flowers'},
+ {name:'城市霓虹',a:'#171b45',b:'#6a3d83',c:'#ffb3d1',kind:'city'},
+ {name:'梦幻渐变',a:'#6c63a8',b:'#e5a9c8',c:'#ffe2bd',kind:'gradient'},
+ {name:'深海秘境',a:'#041f3a',b:'#087b8a',c:'#7ce6df',kind:'ocean'}
+];
+function wallpaperHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function wallpaperRandom(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function wallpaperDateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function dailyWallpaperIndex(dateKey=wallpaperDateKey()){return wallpaperHash(dateKey+'|life-ledger-365')%365}
+function svgWallpaper(index){
+ const theme=wallpaperThemes[index%wallpaperThemes.length],rand=wallpaperRandom(wallpaperHash('art-'+index));
+ const stars=Array.from({length:85},()=>{let x=rand()*1600,y=rand()*900,r=.5+rand()*2.1,o=.22+rand()*.7;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" opacity="${o.toFixed(2)}"/>`}).join('');
+ let art='';
+ if(theme.kind==='stars') art=`${stars}<circle cx="1220" cy="190" r="100" fill="${theme.c}" opacity=".18"/><circle cx="1220" cy="190" r="72" fill="${theme.c}" opacity=".2"/><path d="M0 700 Q350 520 700 690 T1600 650 V900 H0Z" fill="#091b39" opacity=".8"/>`;
+ if(theme.kind==='aurora') art=`${stars}<path d="M-80 370 Q280 40 650 330 T1680 220" fill="none" stroke="${theme.c}" stroke-width="110" opacity=".17"/><path d="M-80 470 Q350 130 760 390 T1680 310" fill="none" stroke="#9effdc" stroke-width="52" opacity=".24"/><path d="M0 740 Q500 620 900 760 T1600 700 V900 H0Z" fill="#071d2c"/>`;
+ if(theme.kind==='mountain') art=`<circle cx="1240" cy="210" r="115" fill="${theme.c}" opacity=".7"/><path d="M0 660 L330 290 600 650 900 260 1270 670 1470 410 1700 700 V900 H0Z" fill="#486b86" opacity=".72"/><path d="M0 760 L420 470 700 760 1080 410 1450 770 1600 600 1750 790 V900 H0Z" fill="#233f60"/>`;
+ if(theme.kind==='lake') art=`<circle cx="1230" cy="230" r="100" fill="${theme.c}" opacity=".7"/><path d="M0 500 Q400 450 800 510 T1600 490 V900 H0Z" fill="#0b4659" opacity=".7"/><path d="M0 600 Q300 570 650 610 T1300 600 T1700 620" fill="none" stroke="${theme.c}" stroke-width="5" opacity=".45"/><path d="M0 710 Q500 650 900 720 T1700 700 V900 H0Z" fill="#062b45"/>`;
+ if(theme.kind==='flowers') art=`${stars}<g opacity=".55" fill="#fff0f4">${Array.from({length:24},()=>{let x=rand()*1600,y=rand()*900,r=8+rand()*23;return `<circle cx="${x}" cy="${y}" r="${r}" />`}).join('')}</g><path d="M0 760 Q300 640 650 760 T1300 730 T1700 760 V900 H0Z" fill="#496b60" opacity=".55"/>`;
+ if(theme.kind==='city') art=`${stars}<path d="${Array.from({length:18},(_,i)=>{let x=i*100,h=150+rand()*360;return `M${x} 850 V${850-h} h72 v${h}Z`}).join(' ')}" fill="#171b3b" opacity=".88"/><path d="M0 860 H1600" stroke="${theme.c}" stroke-width="3" opacity=".4"/>`;
+ if(theme.kind==='gradient') art=`<circle cx="1260" cy="240" r="260" fill="${theme.c}" opacity=".22"/><circle cx="330" cy="700" r="360" fill="#fff" opacity=".10"/><path d="M0 650 Q400 420 800 660 T1600 570 V900 H0Z" fill="#fff" opacity=".10"/>${stars}`;
+ if(theme.kind==='ocean') art=`${stars}<path d="M0 500 Q180 440 360 500 T720 500 T1080 500 T1440 500 T1800 500 V900 H0Z" fill="#043b59" opacity=".7"/><path d="M0 620 Q200 550 400 620 T800 620 T1200 620 T1600 620" fill="none" stroke="${theme.c}" stroke-width="7" opacity=".38"/><circle cx="1180" cy="210" r="85" fill="${theme.c}" opacity=".38"/>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${theme.a}"/><stop offset="1" stop-color="${theme.b}"/></linearGradient><radialGradient id="gl"><stop stop-color="${theme.c}" stop-opacity=".35"/><stop offset="1" stop-color="${theme.c}" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="900" fill="url(#g)"/><ellipse cx="780" cy="350" rx="700" ry="430" fill="url(#gl)"/>${art}<rect width="1600" height="900" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/></svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+let currentWallpaperIndex=0;
+function getWallpaperFavorites(){try{return JSON.parse(localStorage.getItem(WALLPAPER_FAV_KEY)||'[]')}catch(e){return []}}
+function saveWallpaperFavorites(a){localStorage.setItem(WALLPAPER_FAV_KEY,JSON.stringify(a))}
+function getWallpaperIndex(){
+ const day=wallpaperDateKey(),saved=localStorage.getItem(WALLPAPER_OVERRIDE_KEY);
+ if(saved){try{const o=JSON.parse(saved);if(o.day===day&&Number.isInteger(o.index))return o.index%365}catch(e){}}
+ return dailyWallpaperIndex(day);
+}
+function setWallpaper(index,saveForToday=true){
+ currentWallpaperIndex=((index%365)+365)%365;
+ $('wallpaperLayer').style.backgroundImage=`url("${svgWallpaper(currentWallpaperIndex)}")`;
+ const theme=wallpaperThemes[currentWallpaperIndex%wallpaperThemes.length];
+ $('wallpaperName').textContent=theme.name;
+ $('wallpaperNumber').textContent=`第 ${currentWallpaperIndex+1} 张 · 今日`;
+ const favs=getWallpaperFavorites(),isFav=favs.includes(currentWallpaperIndex);
+ $('favoriteWallpaperBtn').textContent=isFav?'★ 已收藏':'☆ 收藏';
+ if(saveForToday)localStorage.setItem(WALLPAPER_OVERRIDE_KEY,JSON.stringify({day:wallpaperDateKey(),index:currentWallpaperIndex}));
+ renderWallpaperFavorites();
+}
+function renderWallpaperFavorites(){
+ const favs=getWallpaperFavorites();$('favoriteCount').textContent=`${favs.length} 张`;
+ const holder=$('wallpaperFavorites');
+ holder.innerHTML=favs.length?favs.slice(0,20).map(i=>`<button data-wallpaper-fav="${i}">${wallpaperThemes[i%wallpaperThemes.length].name} #${i+1}</button>`).join(''):'<span style="font-size:12px;color:var(--muted)">还没有收藏壁纸</span>';
+}
+function initWallpaper(){
+ const day=wallpaperDateKey(),last=localStorage.getItem(WALLPAPER_DAY_KEY);
+ if(last!==day){localStorage.setItem(WALLPAPER_DAY_KEY,day);localStorage.removeItem(WALLPAPER_OVERRIDE_KEY)}
+ setWallpaper(getWallpaperIndex(),false);
+}
+$('wallpaperBtn').onclick=()=>{$('wallpaperPanel').classList.toggle('show');setWallpaper(currentWallpaperIndex,false)};
+$('closeWallpaperPanel').onclick=()=>$('wallpaperPanel').classList.remove('show');
+$('nextWallpaperBtn').onclick=()=>setWallpaper(currentWallpaperIndex+1,true);
+$('resetWallpaperBtn').onclick=()=>{localStorage.removeItem(WALLPAPER_OVERRIDE_KEY);setWallpaper(dailyWallpaperIndex(),false);toast('已恢复今日随机壁纸')};
+$('favoriteWallpaperBtn').onclick=()=>{let a=getWallpaperFavorites();if(a.includes(currentWallpaperIndex))a=a.filter(x=>x!==currentWallpaperIndex);else a.push(currentWallpaperIndex);saveWallpaperFavorites(a);setWallpaper(currentWallpaperIndex,false);toast(a.includes(currentWallpaperIndex)?'已收藏壁纸':'已取消收藏')};
+$('wallpaperFavorites').onclick=e=>{const b=e.target.closest('[data-wallpaper-fav]');if(b){setWallpaper(Number(b.dataset.wallpaperFav),true);toast('已应用收藏壁纸')}};
+
+function render(){
+ const now=Date.now();const future=events.filter(e=>e.timestamp>now).length,past=events.length-future;
+ $('totalCount').textContent=events.length;$('futureCount').textContent=future;$('pastCount').textContent=past;
+ let arr=[...events].sort((a,b)=>(Number(b.pinned)-Number(a.pinned))||(a.timestamp-b.timestamp));
+ if(filter==='未来倒计时')arr=arr.filter(e=>e.timestamp>now);
+ if(filter==='过去计时')arr=arr.filter(e=>e.timestamp<=now);
+ const list=$('eventList');
+ if(!arr.length){list.innerHTML=`<div class="empty"><div class="emoji">⌛</div><strong>${events.length?'这个分类暂时没有事件':'从一个重要时刻开始记录'}</strong><p>点击右上角「新增事件」，添加你想珍藏的日期。</p></div>`;return}
+ list.innerHTML=arr.map(e=>{
+  const isFuture=e.timestamp>now,parts=diffParts(now,e.timestamp),date=new Date(e.timestamp);
+  const dateText=`${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `<article class="event" data-event-id="${e.id}" style="--event-color:${e.color||'#8292ad'}">
+   <div class="event-top"><div class="event-icon">${escapeHTML(e.icon||'✨')}</div><div class="event-main"><div class="event-title">${escapeHTML(e.title)} ${e.pinned?'📌':''}</div><div class="event-meta">${escapeHTML(e.category||'其他')} · ${dateText}</div></div><div class="event-tools"><button class="celebrate-btn" title="手动庆祝" data-celebrate="${e.id}">🎉 庆祝</button><button class="mini" title="编辑" data-edit="${e.id}">✎</button><button class="mini" title="删除" data-delete="${e.id}">×</button></div></div>
+   <div class="time" data-time>${durationHTML(parts,true)}</div>
+   <div class="direction"><span data-direction>${isFuture?'距离这个时刻':'从这个时刻起'}</span><span data-status>${isFuture?'倒计时':'已过去'}</span></div>
+   ${e.note?`<div class="note">${escapeHTML(e.note)}</div>`:''}
+  </article>`;
+ }).join('');
+}
+function tickTimers(){
+ const now=Date.now();
+ checkAutomaticCelebrations(now);
+ events.forEach(e=>{
+  const card=document.querySelector(`[data-event-id="${CSS.escape(String(e.id))}"]`);
+  if(!card)return;
+  const isFuture=e.timestamp>now,parts=diffParts(now,e.timestamp),timeEl=card.querySelector('[data-time]');
+  const next=durationHTML(parts,true);
+  if(timeEl.innerHTML!==next){
+   const old=[...timeEl.querySelectorAll('.num')].map(n=>n.textContent);
+   timeEl.innerHTML=next;
+   [...timeEl.querySelectorAll('.num')].forEach((n,i)=>{
+    if(old[i]!==n.textContent){n.classList.add('flip');n.addEventListener('animationend',()=>n.classList.remove('flip'),{once:true})}
+   });
+  }
+  card.querySelector('[data-direction]').textContent=isFuture?'距离这个时刻':'从这个时刻起';
+  card.querySelector('[data-status]').textContent=isFuture?'倒计时':'已过去';
+ });
+ $('futureCount').textContent=events.filter(e=>e.timestamp>now).length;
+ $('pastCount').textContent=events.filter(e=>e.timestamp<=now).length;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openModal(e=null){
+ $('eventForm').reset();$('eventId').value=e?.id||'';$('modalTitle').textContent=e?'编辑重要事件':'新增重要事件';
+ $('title').value=e?.title||'';$('category').value=e?.category||'爱情';$('icon').value=e?.icon||'✨';
+ $('datetime').value=e?dateValue(e.timestamp):dateValue(new Date());$('color').value=e?.color||'#8292ad';
+ $('pinned').value=String(!!e?.pinned);$('note').value=e?.note||'';
+ $('modalBack').classList.add('show');setTimeout(()=>$('title').focus(),100);
+}
+function closeModal(){$('modalBack').classList.remove('show')}
+$('addBtn').onclick=()=>openModal();$('cancelBtn').onclick=closeModal;
+$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeModal()});
+$('eventForm').addEventListener('submit',e=>{
+ e.preventDefault();const id=$('eventId').value||String(Date.now())+Math.random().toString(16).slice(2);
+ const timestamp=new Date($('datetime').value).getTime();if(!Number.isFinite(timestamp)){toast('请填写有效日期和时间');return}
+ const item={id,title:$('title').value.trim(),category:$('category').value,icon:$('icon').value.trim()||'✨',timestamp,color:$('color').value,pinned:$('pinned').value==='true',note:$('note').value.trim()};
+ if(!item.title){toast('请填写事件名称');return}
+ const i=events.findIndex(x=>x.id===id);if(i>=0)events[i]=item;else events.push(item);
+ save();closeModal();render();toast('事件已保存');
+});
+$('eventList').addEventListener('click',e=>{
+ const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]'),celebrate=e.target.closest('[data-celebrate]');
+ if(celebrate){const item=events.find(x=>x.id===celebrate.dataset.celebrate);if(item)celebrateEvent(item,false)}
+ if(edit){const item=events.find(x=>x.id===edit.dataset.edit);if(item)openModal(item)}
+ if(del){const item=events.find(x=>x.id===del.dataset.delete);if(item&&confirm(`确定删除「${item.title}」吗？`)){events=events.filter(x=>x.id!==item.id);save();render();toast('已删除')}}
+});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify({app:'人生时光账本',version:1,exportedAt:new Date().toISOString(),events},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`人生时光账本备份_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);toast('备份文件已导出');
+};
+$('importBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.events;if(!Array.isArray(incoming))throw new Error('格式不正确');
+  if(!confirm(`备份中有 ${incoming.length} 条事件。恢复将替换当前账本，是否继续？`))return;
+  events=incoming.filter(x=>x&&x.id&&x.title&&Number.isFinite(Number(x.timestamp))).map(x=>({...x,timestamp:Number(x.timestamp)}));save();render();toast('备份恢复成功');
+ }catch(err){alert('无法读取备份文件，请选择本应用导出的 JSON 文件。')}finally{$('fileInput').value=''}
+};
+// 主题偏好保存在本机浏览器
+const THEME_KEY='life_time_ledger_theme';
+function applyTheme(mode){
+  document.body.dataset.theme=mode;
+  $('themeBtn').textContent=mode==='dark'?'☀':'☾';
+  $('themeBtn').title=mode==='dark'?'切换到浅色模式':'切换到深色模式';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',mode==='dark'?'#07111f':'#f3f6fb');
+}
+applyTheme(localStorage.getItem(THEME_KEY)||'dark');
+$('themeBtn').onclick=()=>{const next=document.body.dataset.theme==='dark'?'light':'dark';localStorage.setItem(THEME_KEY,next);applyTheme(next)};
+syncCelebrationPanel();
+initWallpaper();
+render();timer=setInterval(tickTimers,50);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){previousTick=Date.now();const d=wallpaperDateKey();if(localStorage.getItem(WALLPAPER_DAY_KEY)!==d)initWallpaper();render()}});
+</script>
+</body>
+</html>
